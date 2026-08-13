@@ -1,0 +1,73 @@
+<div class="container">
+    <h1>Composite Risk Index (CRI) for Churn</h1>
+    <p class="explanation">
+        <strong>Method:</strong> A Composite Risk Index (CRI) normalizes key metrics across different domains (e.g., GPA, Debt, Login Frequency, Survey Score) and aggregates them using institutionally-defined weights. The resulting score (0-100) is easily understood by advisors and provides a clear triage mechanism.
+    </p>
+
+    <label for="score_academic">1. Academic Risk Score (0-100, 100=High Risk):</label>
+    <input type="number" id="score_academic" value="85" min="0" max="100" step="5">
+    
+    <label for="score_financial">2. Financial Risk Score (0-100, 100=High Risk):</label>
+    <input type="number" id="score_financial" value="40" min="0" max="100" step="5">
+
+    <label for="score_engagement">3. Engagement Risk Score (0-100, 100=High Risk):</label>
+    <input type="number" id="score_engagement" value="60" min="0" max="100" step="5">
+
+    <label for="score_satisfaction">4. Satisfaction Risk Score (0-100, 100=High Risk):</label>
+    <input type="number" id="score_satisfaction" value="70" min="0" max="100" step="5">
+
+    <button onclick="calculateCRI()">Calculate Composite Risk Index (CRI)</button>
+    <div id="result_cri"></div>
+</div>
+
+<script>
+// --- Composite Risk Index (CRI) in JavaScript ---
+
+// Institutional Weights (Must sum to 1.0)
+const weights = {
+    academic: 0.35,  // Highest Weight
+    financial: 0.30, 
+    engagement: 0.25,
+    satisfaction: 0.10 // Lowest Weight
+};
+
+function calculateCRI() {
+    const academic = parseFloat(document.getElementById('score_academic').value);
+    const financial = parseFloat(document.getElementById('score_financial').value);
+    const engagement = parseFloat(document.getElementById('score_engagement').value);
+    const satisfaction = parseFloat(document.getElementById('score_satisfaction').value);
+
+    // Weighted Sum
+    const cri = (academic * weights.academic) + 
+                (financial * weights.financial) + 
+                (engagement * weights.engagement) + 
+                (satisfaction * weights.satisfaction);
+
+    const criScore = cri.toFixed(1);
+
+    const resultDiv = document.getElementById('result_cri');
+    
+    let message = `<h2>COMPOSITE RISK INDEX (CRI) REPORT</h2>`;
+    message += `<p><strong>Overall CRI Score (0-100): <span style="font-size: 1.5em; color: ${criScore >= 75 ? 'red' : criScore >= 50 ? 'orange' : 'green'};">${criScore}</span></strong></p>`;
+    
+    // Identify primary driver (Highest weighted component score)
+    const riskComponents = [
+        { name: 'Academic Risk', score: academic, weight: weights.academic },
+        { name: 'Financial Risk', score: financial, weight: weights.financial },
+        { name: 'Engagement Risk', score: engagement, weight: weights.engagement },
+        { name: 'Satisfaction Risk', score: satisfaction, weight: weights.satisfaction }
+    ];
+    
+    const driver = riskComponents.reduce((max, current) => (current.score * current.weight) > (max.score * max.weight) ? current : max);
+
+    if (criScore >= 75) {
+        message += `<p><strong>CRITICAL RISK.</strong> The primary driver is **${driver.name}** (Weighted Score: ${(driver.score * driver.weight).toFixed(1)}). **Action:** Intervention must be led by the department responsible for the primary driver (e.g., Academic Advising).</p>`;
+    } else {
+        message += `<p><strong>MODERATE RISK.</strong> The student is manageable. Focus resources on improving the **${driver.name}** to lower the CRI score.</p>`;
+    }
+
+    resultDiv.innerHTML = message;
+}
+</script>
+</body>
+</html>
